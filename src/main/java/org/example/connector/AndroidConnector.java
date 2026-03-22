@@ -103,7 +103,11 @@ public class AndroidConnector implements DeviceConnector {
 
     @Override
     public void click(int x, int y) {
-        executeCommand("shell", "input", "tap", String.valueOf(x), String.valueOf(y));
+        int delay = 50 + (int)(Math.random() * 100);
+        executeCommand("shell", "input", "swipe",
+            String.valueOf(x), String.valueOf(y),
+            String.valueOf(x), String.valueOf(y),
+            String.valueOf(delay));
     }
 
     @Override

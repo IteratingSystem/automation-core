@@ -36,9 +36,17 @@ public class ShopTitans {
             loopCount++;
             Log.info("循环次数: %d", loopCount);
 
+            //自动收获
             operationService.harvest();
             engine.sleep(500);
+            //自动制造
             operationService.makePreviousItem();
+            engine.sleep(500);
+            //自动购买
+            operationService.buyThings();
+            engine.sleep(500);
+            //自动售出
+            operationService.sell();
             engine.sleep(500);
         }
     }

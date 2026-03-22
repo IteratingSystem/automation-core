@@ -143,62 +143,94 @@ public class OperationService extends Service {
             return;
         }
 
-        MatchResult matchResult = engine.findImageTransparent("bubble_buy.png");
+        Log.info("检测购买气泡(黄色气泡)");
+        MatchResult matchResult = engine.findImageTransparent("bubble_buy.png",80);
         if (!matchResult.isFound()) {
             Log.info("无购买气泡,一轮购买判定完毕!!");
             return;
         }
-        // 点击气泡
-        Vector2 bubblePos = matchResult.getPos(true, 50, new Vector2(0, -50));
-        engine.click(bubblePos);
-
-        //等待购买按钮
-        matchResult = engine.waitForImage("btn_buy.png", 1500);
-        if (!matchResult.isFound()) {
-            Log.error("未找到购买按钮,是异常状态!!!");
-            return;
-        }
-        // 点击购买按钮
-        Vector2 pos = matchResult.getPos(true, 20);
+        Log.info("点击气泡");
+        Vector2 pos = matchResult.getPos(true, 50, new Vector2(0, -50));
         engine.click(pos);
+        engine.sleep(1000);
 
-        // 如果有对话框,则一直点击
-        while (true){
-            matchResult = engine.waitForImage("dialog.png", 1000);
-            if (!matchResult.isFound()) {
-                return;
-            }
-            pos = matchResult.getPos(true, 20);
+        //跳过对话框
+        skipDialog();
+
+        //如果有闲聊按钮则闲聊
+        clickChat();
+
+//        //等待购买按钮
+//        matchResult = engine.findImage("btn_buy.png");
+//        if (!matchResult.isFound()) {
+//            Log.error("未找到购买按钮,是异常状态!!!");
+//            return;
+//        }
+//        Log.info("点击购买按钮");
+//        pos = matchResult.getPos(true, 20);
+//        engine.click(pos);
+        Log.info("点击购买/接受按钮");
+        engine.sleep(500);
+        pos = new Vector2(950,2390);
+        engine.click(pos,40);
+        engine.sleep(500);
+
+        //跳过对话框
+        skipDialog();
+
+        Log.info("判断是否需要确认");
+        matchResult = engine.waitForImage("btn_confirm.png",1000);
+        if (matchResult.isFound()) {
+            Log.info("需要确认");
+            pos = matchResult.getPos(true,30);
             engine.click(pos);
+            engine.sleep(500);
         }
+
+
     }
 
     // 售卖物品
     public void sell(){
+        Log.info("自动售卖物品检测!!");
         if (!screenService.isMakeScreen()) {
             Log.info("当前页面不是制作页面,无法售卖物品!");
             return;
         }
 
 
+        Log.info("寻找气泡");
         MatchResult matchResult = engine.findImageTransparent("bubble_sell.png");
         if (!matchResult.isFound()) {
-            Log.info("无人购物,一轮售卖判定结束!!");
+            Log.info("未找到气泡,无人购物,一轮售卖判定结束!!");
             return;
         }
 
         // 点击气泡
+        Log.info("点击气泡");
         Vector2 pos = matchResult.getPos(true, 200);
         engine.click(pos);
 
+
+        Log.info("判断是否缺货");
+        matchResult = engine.waitForImage("btn_restock.png",1000);
+        if (matchResult.isFound()) {
+            Log.info("缺货,点击等待");
+            pos = new Vector2(640,2660);
+            engine.click(pos,30);
+        }
+        Log.info("不缺货");
+
+
         while (true){
             // 判断是否可以出售
-            MatchResult sellBtn = engine.waitForImage("btn_sell.png", 1500);
+            engine.sleep(1500);
+            MatchResult sellBtn = engine.findImage("btn_sell.png");
             if (!sellBtn.isFound()) {
                 //没有售卖按钮,直接拒绝
                 matchResult = engine.findImage("btn_refuse.png");
                 if (!matchResult.isFound()) {
-                    Log.error("没有物品可卖,一轮售卖物品结束!!");
+                    Log.info("没有物品可卖,一轮售卖物品结束!!");
                     return;
                 }
                 pos = matchResult.getPos(true,30);
@@ -207,15 +239,41 @@ public class OperationService extends Service {
             }
 
             //如果有闲聊按钮则闲聊
-            matchResult = engine.findImage("btn_chat.png");
-            if (matchResult.isFound()) {
-                pos = matchResult.getPos(true,30);
-                engine.click(pos);
-            }
+            clickChat();
 
-            //点击售卖
+            Log.info("点击售卖");
             pos = sellBtn.getPos(true, 30);
             engine.click(pos);
+        }
+    }
+
+    private void clickChat(){
+        //如果有闲聊按钮则闲聊
+        Log.info("是否可以闲聊?");
+        MatchResult matchResult = engine.findImage("btn_chat.png",90);
+        if (matchResult.isFound()) {
+            Log.info("点击闲聊");
+            Vector2 pos = matchResult.getPos(true,30);
+            engine.click(pos);
+            engine.sleep(500);
+        }
+        Log.info("无需闲聊");
+    }
+    private void skipDialog(){
+        // 如果有对话框,则一直点击
+        MatchResult matchResult;
+        Vector2 pos;
+        while (true){
+            Log.info("检测是否存在对话框");
+            matchResult = engine.findImageTransparent("dialog.png",0.85);
+            if (!matchResult.isFound()) {
+                Log.info("无对话框");
+                return;
+            }
+            pos = matchResult.getPos(true, 20);
+            Log.info("存在对话框并点击");
+            engine.click(pos);
+            engine.sleep(500);
         }
     }
 }

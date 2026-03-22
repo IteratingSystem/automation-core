@@ -242,6 +242,7 @@ public class ImageMatcher {
                 int templatePixel = templatePixels[templateY + px];
                 
                 if (transparent && templatePixel == -1) continue;
+                if (((templatePixel >> 24) & 0xFF) < 128) continue;
                 
                 int screenPixel = screenPixels[screenY + x + px];
 
