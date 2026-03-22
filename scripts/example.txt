@@ -1,0 +1,38 @@
+# 连接设备
+connect 127.0.0.1:5555
+
+# 等待设备连接
+wait 2000
+
+# 点击屏幕上的某个位置
+click 540, 960
+
+# 等待一下
+sleep 1000
+
+# 查找并点击图片
+clickimage button.png 0.8
+
+# 等待
+wait 500
+
+# 输入文本
+input Hello World
+
+# 等待
+sleep 500
+
+# 按返回键
+back
+
+# 向上滑动
+swipe 540, 1200 540, 400 500
+
+# 查找文本是否存在
+findtext 登录 found
+
+# 如果找到登录文字，就点击
+# if found click 540, 960
+
+# 停止脚本
+stop
